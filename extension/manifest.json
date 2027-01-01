@@ -1,0 +1,44 @@
+{
+  "name": "Better YouTube",
+  "version": "1.0.0",
+  "manifest_version": 2,
+  "description": "A bigger player that fills the window without fullscreen, and speed control with keyboard shortcuts.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{cebe2980-1756-4034-a3f7-d68d8f9413af}",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "browser_action": {
+    "default_title": "Better YouTube",
+    "default_icon": {
+      "19": "icons/icon19.png",
+      "38": "icons/icon38.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["bigger-player.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.youtube.com/*"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "css": ["inject.css"],
+      "js": ["inject.js"]
+    }
+  ],
+  "web_accessible_resources": ["inject.css", "shadow.css"]
+}
