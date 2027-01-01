@@ -41,3 +41,7 @@ Based on commit da0eaad, MIT license in `extension/LICENSE-videospeed.txt`.
 - Switching it off before the first YouTube visit now sticks.
 - The speed box is built without `innerHTML`, which Mozilla's checker warns about.
 - New names and icons; "About" opens this repo; the "Send feedback" button and the Flash help text are gone.
+
+## License
+MIT, see `LICENSE`. The speed control is based on Video Speed Controller, copyright 2014 Ilya Grigorik, also MIT: see
+`extension/LICENSE-videospeed.txt`.
