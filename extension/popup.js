@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   document.querySelector("#about").addEventListener("click", function () {
-    window.open("https://github.com/codebicycle/videospeed");
+    window.open("https://github.com/abhi--agrawal/better-video-player");
   });
 
   document.querySelector("#enable").addEventListener("click", function () {

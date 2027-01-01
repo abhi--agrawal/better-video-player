@@ -1,6 +1,6 @@
 {
   "name": "Better Video Player",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "manifest_version": 2,
   "description": "A bigger YouTube player that fills the window without fullscreen, and speed control with keyboard shortcuts.",
   "browser_specific_settings": {

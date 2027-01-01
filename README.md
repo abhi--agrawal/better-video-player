@@ -34,4 +34,4 @@ Based on commit da0eaad, MIT license in `extension/LICENSE-videospeed.txt`.
 - The speed going back to 1 while a new video loads is no longer saved as the user's speed.
 - Switching it off before the first YouTube visit now sticks.
 - The speed box is built without `innerHTML`, which Mozilla's checker warns about.
-- New names and icons; the "Send feedback" button and the Flash help text are gone.
+- New names and icons; "About" opens this repo; the "Send feedback" button and the Flash help text are gone.
