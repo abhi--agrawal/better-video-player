@@ -13,7 +13,7 @@ var tc = {
     startHidden: false, // default: false
     controllerOpacity: 0.3, // default: 0.3
     keyBindings: [],
-    blacklist: "",
+    speedPages: "",
     defaultLogLevel: 4,
     logLevel: 3
   },
@@ -109,8 +109,7 @@ chrome.storage.sync.get(tc.settings, function (storage) {
       audioBoolean: tc.settings.audioBoolean,
       startHidden: tc.settings.startHidden,
       enabled: storage.enabled, // may already be switched off in the popup
-      controllerOpacity: tc.settings.controllerOpacity,
-      blacklist: tc.settings.blacklist.replace(regStrip, "")
+      controllerOpacity: tc.settings.controllerOpacity
     });
   }
   tc.settings.lastSpeed = Number(storage.lastSpeed);
@@ -121,7 +120,7 @@ chrome.storage.sync.get(tc.settings, function (storage) {
   tc.settings.enabled = Boolean(storage.enabled);
   tc.settings.startHidden = Boolean(storage.startHidden);
   tc.settings.controllerOpacity = Number(storage.controllerOpacity);
-  tc.settings.blacklist = String(storage.blacklist);
+  tc.settings.speedPages = String(storage.speedPages);
 
   // ensure that there is a "display" binding (for upgrades from versions that had it as a separate binding)
   if (
@@ -191,11 +190,12 @@ function defineVideoController() {
     }
 
     log("Explicitly setting playbackRate to: " + storedSpeed, 5);
-    target.playbackRate = storedSpeed;
+    if (isListedPage()) target.playbackRate = storedSpeed;
 
     this.div = this.initializeControls();
 
     var mediaEventAction = function (event) {
+      if (!isListedPage()) return;
       storedSpeed = tc.settings.speeds[event.target.currentSrc];
       if (!tc.settings.rememberSpeed) {
         if (!storedSpeed) {
@@ -277,6 +277,10 @@ function defineVideoController() {
 
     if (!this.video.src && !this.video.currentSrc) {
       wrapper.classList.add("vsc-nosource");
+    }
+
+    if (!isListedPage()) {
+      wrapper.classList.add("vsc-off-page");
     }
 
     if (tc.settings.startHidden) {
@@ -365,35 +369,24 @@ function defineVideoController() {
   };
 }
 
-function escapeStringRegExp(str) {
-  matchOperatorsRe = /[|\\{}()[\]^$+*?.]/g;
-  return str.replace(matchOperatorsRe, "\\$&");
+// Asked every time, not once: YouTube changes the address without loading a new page.
+function isListedPage() {
+  return worksOn(tc.settings.speedPages, location.href);
 }
 
-function isBlacklisted() {
-  blacklisted = false;
-  tc.settings.blacklist.split("\n").forEach((match) => {
-    match = match.replace(regStrip, "");
-    if (match.length == 0) {
-      return;
-    }
-
-    if (match.startsWith("/")) {
-      try {
-        var regexp = new RegExp(match);
-      } catch (err) {
-        return;
-      }
-    } else {
-      var regexp = new RegExp(escapeStringRegExp(match));
-    }
-
-    if (regexp.test(location.href)) {
-      blacklisted = true;
-      return;
+// After moving to another video: switch the speed control off or back on if the list says so.
+function updateForPage() {
+  const off = !isListedPage();
+  tc.mediaElements.forEach((video) => {
+    const box = video.vsc.div;
+    if (box.classList.contains("vsc-off-page") === off) return;
+    box.classList.toggle("vsc-off-page", off);
+    if (off) {
+      video.playbackRate = 1;
+    } else if (tc.settings.rememberSpeed) {
+      setSpeed(video, tc.settings.lastSpeed);
     }
   });
-  return blacklisted;
 }
 
 var coolDown = false;
@@ -443,6 +436,7 @@ function setupListener() {
   document.addEventListener(
     "ratechange",
     function (event) {
+      if (!isListedPage()) return;
       if (coolDown) {
         log("Speed event propagation blocked", 4);
         event.stopImmediatePropagation();
@@ -480,9 +474,7 @@ function setupListener() {
 
 function initializeWhenReady(document) {
   log("Begin initializeWhenReady", 5);
-  if (isBlacklisted()) {
-    return;
-  }
+  if (!isListedPage() && !MOVES_WITHOUT_LOADING) return;
   window.addEventListener('load', () => {
     initializeNow(window.document);
   });
@@ -537,6 +529,8 @@ function initializeNow(document) {
   } catch {
     // no operation
   }
+  window.addEventListener("yt-navigate-finish", updateForPage);
+  window.addEventListener("popstate", updateForPage);
   document.body.classList.add("vsc-initialized");
   log("initializeNow: vsc-initialized added to document body", 5);
 
@@ -585,7 +579,7 @@ function initializeNow(document) {
         }
 
         // Ignore keydown event if typing in a page without vsc
-        if (!tc.mediaElements.length) {
+        if (!tc.mediaElements.length || !isListedPage()) {
           return false;
         }
 

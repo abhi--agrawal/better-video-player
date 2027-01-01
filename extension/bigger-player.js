@@ -12,6 +12,7 @@
 
   const ON = 'ytbp-on';
   let allowed = false; // the add-on's Enable/Disable switch, read from storage below
+  let pages = ''; // the settings' list of pages for the bigger player; empty means all of YouTube
   let enabled = true;
   let theaterForced = false;
 
@@ -81,6 +82,7 @@
   }, true);
 
   const isWatch = () => location.pathname === '/watch';
+  const isOn = () => allowed && enabled && isWatch() && worksOn(pages, location.href);
 
   // The player measures its container in JS; nudge it to re-measure after we change sizes.
   function relayout() {
@@ -94,7 +96,7 @@
     clearInterval(theaterTimer); // one loop at a time: two would click the button on and off
     let tries = 0;
     const timer = theaterTimer = setInterval(() => {
-      if (!isWatch()) { clearInterval(timer); return; }
+      if (!isOn()) { clearInterval(timer); return; }
       const flexy = document.querySelector('ytd-watch-flexy');
       const btn = document.querySelector('.ytp-size-button');
       if (flexy && btn) {
@@ -114,7 +116,7 @@
     if (!document.documentElement) return; // too early: DOMContentLoaded will call again
     injectStyle();
     wireReveal();
-    const on = allowed && enabled && isWatch();
+    const on = isOn();
     document.documentElement.classList.toggle(ON, on);
     if (!on) setShown(false);
     if (on) ensureTheater();
@@ -133,8 +135,9 @@
   window.addEventListener('yt-navigate-finish', apply);
   window.addEventListener('popstate', apply);
   document.addEventListener('DOMContentLoaded', apply, { once: true });
-  chrome.storage.sync.get({ enabled: true }, (s) => {
+  chrome.storage.sync.get({ enabled: true, playerPages: '' }, (s) => {
     allowed = s.enabled;
+    pages = s.playerPages;
     apply();
   });
 })();

@@ -4,6 +4,9 @@
 .vsc-hidden {
   display: none !important;
 }
+.vsc-off-page {
+  display: none !important;
+}
 .vsc-manual {
   visibility: visible !important;
   opacity: 1 !important;

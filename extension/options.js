@@ -18,7 +18,8 @@ var tcDefaults = {
     { action: "reset", key: 82, value: 1, force: false, predefined: true }, // R
     { action: "fast", key: 71, value: 1.8, force: false, predefined: true } // G
   ],
-  blacklist: ""
+  speedPages: "",
+  playerPages: ""
 };
 
 var keyBindings = [];
@@ -176,25 +177,18 @@ function createKeyBindings(item) {
 
 // Validates settings before saving
 function validate() {
-  var valid = true;
-  var status = document.getElementById("status");
-  document
-    .getElementById("blacklist")
-    .value.split("\n")
-    .forEach((match) => {
-      match = match.replace(regStrip, "");
-      if (match.startsWith("/")) {
-        try {
-          var regexp = new RegExp(match);
-        } catch (err) {
-          status.textContent =
-            "Error: Invalid blacklist regex: " + match + ". Unable to save";
-          valid = false;
-          return;
-        }
+  for (const [id, name] of [["speedPages", "speed control"], ["playerPages", "bigger player"]]) {
+    for (const line of document.getElementById(id).value.split("\n")) {
+      try {
+        parsePattern(line);
+      } catch (err) {
+        document.getElementById("status").textContent =
+          `Not saved: the ${name} list has an invalid regex: ${line.trim()}`;
+        return false;
       }
-    });
-  return valid;
+    }
+  }
+  return true;
 }
 
 // Saves options to chrome.storage
@@ -213,7 +207,8 @@ function save_options() {
   var enabled = document.getElementById("enabled").checked;
   var startHidden = document.getElementById("startHidden").checked;
   var controllerOpacity = document.getElementById("controllerOpacity").value;
-  var blacklist = document.getElementById("blacklist").value;
+  var speedPages = document.getElementById("speedPages").value;
+  var playerPages = document.getElementById("playerPages").value;
 
   chrome.storage.sync.remove([
     "resetSpeed",
@@ -226,7 +221,8 @@ function save_options() {
     "fasterKeyCode",
     "rewindKeyCode",
     "advanceKeyCode",
-    "fastKeyCode"
+    "fastKeyCode",
+    "blacklist"
   ]);
   chrome.storage.sync.set(
     {
@@ -237,7 +233,8 @@ function save_options() {
       startHidden: startHidden,
       controllerOpacity: controllerOpacity,
       keyBindings: keyBindings,
-      blacklist: blacklist.replace(regStrip, "")
+      speedPages: speedPages.replace(regStrip, ""),
+      playerPages: playerPages.replace(regStrip, "")
     },
     function () {
       // Update status to let user know options were saved.
@@ -260,7 +257,8 @@ function restore_options() {
     document.getElementById("startHidden").checked = storage.startHidden;
     document.getElementById("controllerOpacity").value =
       storage.controllerOpacity;
-    document.getElementById("blacklist").value = storage.blacklist;
+    document.getElementById("speedPages").value = storage.speedPages;
+    document.getElementById("playerPages").value = storage.playerPages;
 
     // ensure that there is a "display" binding for upgrades from versions that had it as a separate binding
     if (storage.keyBindings.filter((x) => x.action == "display").length == 0) {

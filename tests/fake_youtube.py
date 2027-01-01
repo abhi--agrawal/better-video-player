@@ -29,6 +29,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 't' && e.target.tagN
 document.querySelector('a').onclick = (e) => { e.preventDefault(); go(e.target.href); };
 document.querySelector('#movie_player').setPlaybackRate = (r) => { v.playbackRate = r; };
 v.onended = () => go('/watch?v=next');
+window.go = go;
 load();
 </script>"""
 

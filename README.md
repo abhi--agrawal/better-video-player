@@ -1,12 +1,16 @@
 # Better Video Player
 
-A Firefox add-on, for YouTube only, with two parts:
+A Firefox add-on with two parts:
 
 - **Bigger player:** the video fills the window without fullscreen. The top bar hides until the mouse reaches the top
   edge, and the title and buttons sit below the video. Alt+B turns it on or off for the tab.
 - **Speed control:** all of [Video Speed Controller](https://github.com/codebicycle/videospeed), with the speed carried
   over to the next video. S slower, D faster, R reset, G preferred speed, Z back 10 s, X ahead 10 s, V show/hide the box.
   Keys and values can be changed in the settings (toolbar button, then Settings).
+
+The settings have two lists of pages, one for the speed control and one for the bigger player. An empty list means it
+works everywhere; a filled one means it works only there. An entry is a regex such as `/^https:\/\/vimeo\.com\//i`, or
+just part of the address. The bigger player only knows YouTube's page, so for it "everywhere" is all of YouTube.
 
 The Enable/Disable button in the toolbar popup covers both parts. Reload the page after using it.
 
@@ -29,7 +33,9 @@ check. Mozilla's own checker: `npx web-ext lint -s extension`.
 
 ## What differs from Video Speed Controller
 Based on commit da0eaad, MIT license in `extension/LICENSE-videospeed.txt`.
-- Runs on youtube.com only, and the list of switched-off sites starts empty.
+- The list in the settings says where it works, not where it is off. It starts empty, so the few sites the original skips
+  at first are not skipped. Regexes work (the original took the slashes as text), and on YouTube the list is checked again
+  on every move to another video.
 - "Remember playback speed" is on by default.
 - The speed going back to 1 while a new video loads is no longer saved as the user's speed.
 - Switching it off before the first YouTube visit now sticks.

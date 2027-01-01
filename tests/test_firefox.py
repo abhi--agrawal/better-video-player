@@ -67,6 +67,10 @@ def for_stand_in(folder):
     with zipfile.ZipFile(ADDON) as a, zipfile.ZipFile(out, "w") as b:
         for name in a.namelist():
             data = a.read(name)
+            if name == "patterns.js":  # the stand-in plays the part of youtube.com
+                real = rb"(^|\.)youtube\.com$"
+                assert data.count(real) == 1
+                data = data.replace(real, rb"^127\.0\.0\.1$")
             if name == "manifest.json":
                 manifest = json.loads(data)
                 for script in manifest["content_scripts"]:
@@ -282,6 +286,65 @@ def settings(d):
     check("restore defaults turns remember speed back on", js(d, remember), js(d, remember))
 
 
+def pages(d):
+    def save(speed, player):
+        open_page(d, "options.html")
+        js(d, "document.getElementById('speedPages').value=arguments[0];document.getElementById('playerPages').value=arguments[1]", speed, player)
+        d.find_element("id", "save").click()
+        time.sleep(0.5)
+        return d.find_element("id", "status").text
+
+    def state():
+        """(speed box shown, D changes the speed, player fills the window)"""
+        time.sleep(2.5)  # wide mode needs a moment
+        before = js(d, RATE)
+        press(d, "d")
+        box = js(d, "return getComputedStyle(document.querySelector('#movie_player .vsc-controller')).display!='none'")
+        return box, js(d, RATE) != before, js(d, PLAYER_H) == js(d, "return innerHeight")
+
+    got = save("/v=(next/i", "x")
+    check("a broken regex is refused and named", "speed control" in got and "/v=(next/i" in got, got)
+    got = save("x", "/[/")
+    check("a broken player regex is refused too", "bigger player" in got, got)
+    save("/V=LONG$/gi", "/v=ne+xt/")
+    open_page(d, "options.html")
+    got = js(d, "return [document.getElementById('speedPages').value,document.getElementById('playerPages').value]")
+    check("both lists are kept", got == ["/V=LONG$/gi", "/v=ne+xt/"], got)
+    open_video(d)
+    got = state()
+    check("only the speed control is listed here: no bigger player", got == (True, True, False), got)
+    press(d, "d", 4)
+    js(d, "window.go('/watch?v=next')")
+    got = state()
+    check("only the bigger player is listed here: no speed control after clicking there", got == (False, False, True), got)
+    check("speed is normal there", near(js(d, RATE), 1.0), js(d, RATE))
+    js(d, "window.go('/watch?v=long')")
+    check("back again: the chosen speed returns", *rate_is(d, 1.5))
+    got = state()
+    check("back again: each part follows its own list", got == (True, True, False), got)
+    d.get(SITE + "/watch?v=next")
+    wait(lambda: js(d, RATE))
+    got = state()
+    check("the lists work on a fresh page too", got == (False, False, True), got)
+    js(d, "window.go('/watch?v=long')")
+    got = state()
+    check("speed control starts when clicking from an unlisted page to a listed one", got == (True, True, False), got)
+    save("v=long", "")
+    open_video(d)
+    got = state()
+    check("plain text works as an entry, an empty list means it works", got == (True, True, True), got)
+    save("example.com", "example.com")
+    open_video(d)
+    got = state()
+    check("lists without this site: both stay off", got == (False, False, False), got)
+    open_page(d, "options.html")
+    d.find_element("id", "restore").click()
+    time.sleep(0.5)
+    open_video(d)
+    got = state()
+    check("restore defaults empties the lists: both work again", got == (True, True, True), got)
+
+
 def switch(d):
     open_page(d, "popup.html")
     if SHOTS:
@@ -306,7 +369,7 @@ def switch(d):
     check("on again: both are back", js(d, BOX) is not None and js(d, PLAYER_H) == full, (js(d, BOX), js(d, PLAYER_H)))
 
 
-GROUPS = {f.__name__: f for f in (keys, carry, carry_browse, autoplay, player, narrow, settings, switch)}
+GROUPS = {f.__name__: f for f in (keys, carry, carry_browse, autoplay, player, narrow, settings, pages, switch)}
 if __name__ == "__main__":
     name = sys.argv[1]
     driver = start(700 if name == "narrow" else 1400)

@@ -1,6 +1,6 @@
 {
   "name": "Better Video Player",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "manifest_version": 2,
   "description": "A bigger YouTube player that fills the window without fullscreen, and speed control with keyboard shortcuts.",
   "browser_specific_settings": {
@@ -29,15 +29,20 @@
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["bigger-player.js"],
+      "js": ["patterns.js", "bigger-player.js"],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://*.youtube.com/*"],
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "exclude_matches": [
+        "https://plus.google.com/hangouts/*",
+        "https://hangouts.google.com/*",
+        "https://meet.google.com/*"
+      ],
       "all_frames": true,
       "match_about_blank": true,
       "css": ["inject.css"],
-      "js": ["inject.js"]
+      "js": ["patterns.js", "inject.js"]
     }
   ],
   "web_accessible_resources": ["inject.css", "shadow.css"]

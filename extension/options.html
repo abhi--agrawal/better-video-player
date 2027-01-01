@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>Better Video Player: Settings</title>
     <link rel="stylesheet" href="options.css" />
+    <script src="patterns.js"></script>
     <script src="options.js"></script>
   </head>
   <body>
@@ -162,17 +163,28 @@
         <input id="controllerOpacity" type="text" value="" />
       </div>
       <div class="row">
-        <label for="blacklist"
-          >Sites on which extension is disabled<br />
-          (one per line)<br />
+        <label for="speedPages"
+          >Only use the speed control on<br />
+          (one per line, empty: everywhere)<br />
           <br />
           <em>
-            <a href="https://www.regexpal.com/">Regex</a> is supported.<br />
-            Be sure it is in "//g" format.<br />
-            ie: /(.+)youtube\.com(\/*)$/gi
+            A <a href="https://www.regexpal.com/">regex</a> as /pattern/i, or
+            just part of the address.
           </em>
         </label>
-        <textarea id="blacklist" rows="10" cols="50"></textarea>
+        <textarea id="speedPages" rows="6" cols="50" spellcheck="false"></textarea>
+      </div>
+      <div class="row">
+        <label for="playerPages"
+          >Only use the bigger player on<br />
+          (one per line, empty: all of YouTube)<br />
+          <br />
+          <em>
+            A <a href="https://www.regexpal.com/">regex</a> as /pattern/i, or
+            just part of the address. The bigger player only knows YouTube.
+          </em>
+        </label>
+        <textarea id="playerPages" rows="6" cols="50" spellcheck="false"></textarea>
       </div>
     </section>
 
