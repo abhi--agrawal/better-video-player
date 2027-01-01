@@ -1,8 +1,8 @@
 {
-  "name": "Better YouTube",
+  "name": "Better Video Player",
   "version": "1.0.0",
   "manifest_version": 2,
-  "description": "A bigger player that fills the window without fullscreen, and speed control with keyboard shortcuts.",
+  "description": "A bigger YouTube player that fills the window without fullscreen, and speed control with keyboard shortcuts.",
   "browser_specific_settings": {
     "gecko": {
       "id": "{cebe2980-1756-4034-a3f7-d68d8f9413af}",
@@ -18,7 +18,7 @@
   "permissions": ["storage"],
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "browser_action": {
-    "default_title": "Better YouTube",
+    "default_title": "Better Video Player",
     "default_icon": {
       "19": "icons/icon19.png",
       "38": "icons/icon38.png",

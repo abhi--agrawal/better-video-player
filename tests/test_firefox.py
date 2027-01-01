@@ -20,7 +20,7 @@ from selenium.webdriver.firefox.service import Service
 ROOT = Path(__file__).parent.parent
 ENV = Path.home() / ".cache/fd-e2e"
 SHOTS = Path(os.environ["SHOTS"]) if "SHOTS" in os.environ else None
-ADDON = sorted((ROOT / "dist").glob("better-youtube-*.zip"))[-1]
+ADDON = sorted((ROOT / "dist").glob("better-video-player-*.zip"))[-1]
 REAL = os.environ.get("SITE") == "youtube"
 SITE = "https://www.youtube.com" if REAL else fake_youtube.serve()
 ZOO = SITE + "/watch?v=" + ("jNQXAC9IVRw" if REAL else "short")  # 19 seconds

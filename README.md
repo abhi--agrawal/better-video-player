@@ -1,4 +1,4 @@
-# Better YouTube
+# Better Video Player
 
 A Firefox add-on, for YouTube only, with two parts:
 
@@ -13,13 +13,13 @@ The Enable/Disable button in the toolbar popup covers both parts. Reload the pag
 ## Try it in Firefox
 1. Turn off the bigger player userscript and the separate Video Speed Controller add-on, or everything happens twice.
 2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose
-   `\\wsl.localhost\FedoraLinux-44\home\abhi\code\better-youtube\extension\manifest.json`.
+   `\\wsl.localhost\FedoraLinux-44\home\abhi\code\better-video-player\extension\manifest.json`.
 
 Firefox drops a temporary add-on when it closes. To keep it, it has to be signed by Mozilla: upload the packed file at
 https://addons.mozilla.org/developers/.
 
 ## Pack it
-`python3 build.py` writes `dist/better-youtube-<version>.zip`, the file to upload. Raise `version` in
+`python3 build.py` writes `dist/better-video-player-<version>.zip`, the file to upload. Raise `version` in
 `extension/manifest.json` for every upload.
 
 ## Tests
